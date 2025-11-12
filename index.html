@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriDoc Pro Max | Fixed Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#1e293b',
+                            900: '#0f172a',
+                        },
+                        brand: {
+                            light: '#60a5fa',
+                            DEFAULT: '#3b82f6',
+                            dark: '#2563eb',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            /* Memberikan ruang scroll di bawah agar tidak kepotong */
+            padding-bottom: 80px; 
+        }
+        
+        /* Custom CSS untuk tombol Gender agar tidak bug */
+        .btn-gender {
+            transition: all 0.2s ease;
+            border: 2px solid #e2e8f0;
+            background-color: white;
+            color: #64748b;
+        }
+        .btn-gender:hover {
+            border-color: #cbd5e1;
+        }
+        .btn-gender.active {
+            background-color: #1e293b; /* Slate 850 */
+            color: white;
+            border-color: #1e293b;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        /* Fix icon color inside active button */
+        .btn-gender.active i {
+            color: #60a5fa; /* Brand Light */
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent; 
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #3b82f6;
+            margin-top: -10px; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            border: 2px solid white;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border-radius: 3px;
+        }
+
+        /* Intensity Card Styles */
+        .intensity-card {
+            transition: all 0.2s ease;
+            border: 2px solid #e2e8f0;
+        }
+        .intensity-card:hover {
+            transform: translateY(-2px);
+        }
+        .intensity-card.active {
+            background-color: #eff6ff; /* Blue 50 */
+            border-color: #3b82f6;
+            position: relative;
+        }
+        .intensity-card.active::after {
+            /* Indicator Stripe */
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: #3b82f6;
+            border-top-left-radius: 0.5rem;
+            border-bottom-left-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="text-slate-800 px-4 pt-6">
+
+    <!-- Main Container -->
+    <div class="max-w-5xl w-full mx-auto bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-200">
+        
+        <!-- Header Mobile Friendly -->
+        <div class="bg-white p-6 border-b border-slate-100">
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                <div class="w-10 h-10 bg-brand rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                NutriDoc <span class="text-brand">Pro Max</span>
+            </h1>
+            <p class="text-slate-500 text-sm mt-1 ml-12">Sistem Kalkulasi Klinis Presisi V2.0</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+            
+            <!-- LEFT PANEL: INPUTS -->
+            <div class="lg:col-span-7 p-6 lg:p-10 bg-white">
+                <form id="calcForm" onsubmit="return false;" class="space-y-8">
+                    
+                    <!-- 1. Gender Selection (Fixed) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-3 tracking-wide">1. Jenis Kelamin</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button class="btn-gender py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3" 
+                                id="btn-male" onclick="selectGender('male')">
+                                <i class="fa-solid fa-mars text-xl"></i> Pria
+                            </button>
+                            <button class="btn-gender py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3" 
+                                id="btn-female" onclick="selectGender('female')">
+                                <i class="fa-solid fa-venus text-xl"></i> Wanita
+                            </button>
+                        </div>
+                        <input type="hidden" id="gender" value="">
+                    </div>
+
+                    <!-- 2. Biometrics -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-3 tracking-wide">2. Data Tubuh</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-500">Usia</label>
+                                <input type="number" id="age" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-slate-800 focus:ring-2 focus:ring-brand focus:bg-white transition-all text-center" placeholder="Thn">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-500">Berat (kg)</label>
+                                <input type="number" id="weight" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-slate-800 focus:ring-2 focus:ring-brand focus:bg-white transition-all text-center" placeholder="Kg">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-500">Tinggi (cm)</label>
+                                <input type="number" id="height" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-slate-800 focus:ring-2 focus:ring-brand focus:bg-white transition-all text-center" placeholder="Cm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Body Fat (Optional) -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                        <div class="flex justify-between mb-4 items-center">
+                            <label class="text-xs font-bold text-slate-500 uppercase">Body Fat % (Opsional)</label>
+                            <span id="bf-display" class="text-xs font-bold text-slate-400 bg-white border border-slate-200 px-3 py-1 rounded-full shadow-sm">Auto (Estimasi BMI)</span>
+                        </div>
+                        <input type="range" id="bf" min="0" max="50" value="0" step="1" oninput="updateBFLabel(this.value)">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-2 px-1">
+                            <span>Auto</span>
+                            <span>15% (Fit)</span>
+                            <span>30% (Over)</span>
+                            <span>50%</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Activity -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-3 tracking-wide">3. Aktivitas Fisik</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-person-running absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <select id="activity" class="w-full pl-12 pr-4 py-4 bg-white border-2 border-slate-200 rounded-2xl font-semibold outline-none focus:border-brand focus:ring-0 cursor-pointer appearance-none text-slate-700">
+                                <option value="1.2">Sedenter (Kerja duduk, minim gerak)</option>
+                                <option value="1.375">Ringan (Olahraga 1-3x/minggu)</option>
+                                <option value="1.55">Moderat (Olahraga 3-5x/minggu)</option>
+                                <option value="1.725">Berat (Intensif 6-7x/minggu)</option>
+                                <option value="1.9">Ekstrem (Atlet Profesional)</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- 5. Goal & Intensity (Fixed Checkboxes) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-3 tracking-wide">4. Target Program</label>
+                        
+                        <!-- Main Goal Tabs -->
+                        <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-3 gap-1 mb-6">
+                            <button class="py-3 rounded-lg text-sm font-bold transition-all goal-tab" id="tab-cut" onclick="setGoal('cut')">Fat Loss</button>
+                            <button class="py-3 rounded-lg text-sm font-bold transition-all goal-tab bg-white shadow-sm text-slate-800" id="tab-maintain" onclick="setGoal('maintain')">Maintain</button>
+                            <button class="py-3 rounded-lg text-sm font-bold transition-all goal-tab" id="tab-bulk" onclick="setGoal('bulk')">Bulking</button>
+                        </div>
+
+                        <!-- Intensity Options Container -->
+                        <div id="intensity-section" class="hidden animate-fade-in">
+                            <p class="text-xs font-bold text-slate-500 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-brand"></i> Pilih Intensitas:
+                            </p>
+                            <div class="space-y-3" id="intensity-options">
+                                <!-- Options injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calculate Button -->
+                    <button onclick="calculate()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-lg py-5 rounded-2xl shadow-xl shadow-slate-200 transition-all transform active:scale-[0.98] flex items-center justify-center gap-3 group mt-4">
+                        <span>Hitung Analisis</span>
+                        <div class="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center group-hover:bg-white/20 transition-colors">
+                            <i class="fa-solid fa-arrow-right text-sm"></i>
+                        </div>
+                    </button>
+
+                </form>
+            </div>
+
+            <!-- RIGHT PANEL: RESULTS (Improved Visibility) -->
+            <div id="result-panel" class="lg:col-span-5 bg-slate-900 text-white p-8 lg:p-10 flex flex-col relative min-h-[600px]">
+                
+                <!-- Background FX -->
+                <div class="absolute top-[-20%] right-[-20%] w-[80%] h-[80%] bg-brand rounded-full filter blur-[120px] opacity-20 pointer-events-none"></div>
+                <div class="absolute bottom-[-10%] left-[-10%] w-[60%] h-[60%] bg-emerald-500 rounded-full filter blur-[100px] opacity-10 pointer-events-none"></div>
+
+                <!-- Empty State Overlay -->
+                <div id="empty-state" class="absolute inset-0 z-20 bg-slate-900/95 flex flex-col items-center justify-center text-center p-8 backdrop-blur-sm">
+                    <div class="w-20 h-20 bg-slate-800 rounded-3xl rotate-3 flex items-center justify-center mb-6 border border-slate-700 shadow-2xl">
+                        <i class="fa-solid fa-clipboard-user text-3xl text-brand"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Menunggu Input Data</h3>
+                    <p class="text-slate-400 text-sm max-w-xs leading-relaxed">Silakan lengkapi data biometrik di panel kiri untuk memproses diagnosis nutrisi.</p>
+                </div>
+
+                <!-- Result Content -->
+                <div class="relative z-10 flex flex-col h-full opacity-0 transition-opacity duration-500" id="result-content">
+                    
+                    <div class="mb-8 border-b border-white/10 pb-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-2 py-1 rounded bg-brand text-white text-[10px] font-bold uppercase tracking-wider">Hasil Klinis</span>
+                            <span class="text-xs text-slate-400" id="res-goal-label">Maintenance</span>
+                        </div>
+                        <div class="flex items-end gap-2">
+                            <h2 class="text-6xl font-bold text-white tracking-tighter" id="res-calories">0</h2>
+                            <span class="text-xl font-medium text-slate-400 mb-2">kkal</span>
+                        </div>
+                        <div class="mt-2 flex gap-4 text-xs text-slate-400 font-mono">
+                            <span>BMR: <span id="res-bmr" class="text-slate-200">0</span></span>
+                            <span>•</span>
+                            <span>TDEE: <span id="res-tdee" class="text-slate-200">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Macro Stack -->
+                    <div class="space-y-4 flex-1">
+                        <!-- Protein -->
+                        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur-md">
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
+                                        <i class="fa-solid fa-dna"></i>
+                                    </div>
+                                    <span class="font-bold text-sm">Protein</span>
+                                </div>
+                                <span class="text-xl font-bold text-blue-400" id="res-protein">0g</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 ml-11" id="note-protein">Basis Otot</p>
+                        </div>
+
+                        <!-- Fat -->
+                        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur-md">
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center text-yellow-400">
+                                        <i class="fa-solid fa-cheese"></i>
+                                    </div>
+                                    <span class="font-bold text-sm">Lemak</span>
+                                </div>
+                                <span class="text-xl font-bold text-yellow-400" id="res-fat">0g</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 ml-11">Hormonal</p>
+                        </div>
+
+                        <!-- Carbs -->
+                        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur-md">
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                                        <i class="fa-solid fa-wheat-awn"></i>
+                                    </div>
+                                    <span class="font-bold text-sm">Karbohidrat</span>
+                                </div>
+                                <span class="text-xl font-bold text-emerald-400" id="res-carbs">0g</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 ml-11">Energi Utama</p>
+                        </div>
+                    </div>
+
+                    <!-- Doctor Advice Box -->
+                    <div class="mt-6 bg-brand/10 border border-brand/20 p-4 rounded-xl relative overflow-hidden">
+                         <div class="absolute top-0 right-0 p-4 opacity-10">
+                             <i class="fa-solid fa-user-md text-4xl text-white"></i>
+                         </div>
+                         <h4 class="text-xs font-bold text-brand mb-1 uppercase">Catatan Dokter</h4>
+                         <p class="text-xs text-slate-200 leading-relaxed relative z-10" id="res-advice">
+                             ...
+                         </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBAL STATE ---
+        let state = {
+            gender: null, // 'male' | 'female'
+            goal: 'maintain', // 'cut' | 'maintain' | 'bulk'
+            intensity: 0, // calorie adjustment value
+        };
+
+        // --- UI HANDLERS ---
+
+        // 1. Fixed Gender Selection Logic
+        function selectGender(val) {
+            state.gender = val;
+            document.getElementById('gender').value = val;
+
+            const btnMale = document.getElementById('btn-male');
+            const btnFemale = document.getElementById('btn-female');
+
+            // Reset Classes
+            btnMale.className = 'btn-gender py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3';
+            btnFemale.className = 'btn-gender py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3';
+
+            // Apply Active Class explicitly
+            if (val === 'male') {
+                btnMale.classList.add('active');
+            } else {
+                btnFemale.classList.add('active');
+            }
+        }
+
+        // 2. Body Fat Label
+        function updateBFLabel(val) {
+            const el = document.getElementById('bf-display');
+            if(val == 0) {
+                el.innerText = "Auto (Estimasi BMI)";
+                el.className = "text-xs font-bold text-slate-400 bg-white border border-slate-200 px-3 py-1 rounded-full shadow-sm";
+            } else {
+                el.innerText = val + "% (Input User)";
+                el.className = "text-xs font-bold text-brand bg-blue-50 border border-blue-100 px-3 py-1 rounded-full shadow-sm";
+            }
+        }
+
+        // 3. Goal Tabs
+        function setGoal(goal) {
+            state.goal = goal;
+            
+            // Reset Tab Styles
+            document.querySelectorAll('.goal-tab').forEach(ta
